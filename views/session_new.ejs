@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mawazo FMS — Log Session</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; }
+    .sidebar { position: fixed; top: 0; left: 0; width: 220px; height: 100vh; background: #1a2332; display: flex; flex-direction: column; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid #2d3f55; }
+    .sidebar-logo h1 { color: #fff; font-size: 16px; font-weight: 600; }
+    .sidebar-logo p { color: #7a9bbf; font-size: 11px; margin-top: 3px; }
+    .sidebar-nav { padding: 16px 0; flex: 1; }
+    .nav-item { display: block; padding: 10px 20px; color: #7a9bbf; text-decoration: none; font-size: 13px; font-weight: 500; border-left: 3px solid transparent; }
+    .nav-item:hover { color: #fff; background: #243550; }
+    .nav-item.active { color: #fff; border-left-color: #4a9eff; background: #243550; }
+    .nav-label { padding: 16px 20px 6px; color: #4a6380; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    .main { margin-left: 220px; padding: 32px; max-width: 760px; }
+    .back-link { display: inline-flex; align-items: center; gap: 6px; color: #888; font-size: 13px; text-decoration: none; margin-bottom: 24px; }
+    .back-link:hover { color: #4a9eff; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h2 { font-size: 22px; font-weight: 600; }
+    .page-header p { font-size: 13px; color: #888; margin-top: 4px; }
+    .context-card { background: #fff; border-radius: 12px; border: 1px solid #e8e8e4; padding: 18px 24px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; }
+    .context-avatar { width: 44px; height: 44px; border-radius: 50%; background: #e3f2fd; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; color: #1565c0; flex-shrink: 0; }
+    .context-info h3 { font-size: 15px; font-weight: 600; }
+    .context-info p { font-size: 13px; color: #888; margin-top: 2px; }
+    .form-card { background: #fff; border-radius: 12px; border: 1px solid #e8e8e4; padding: 28px 32px; }
+    .form-section-title { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-row.full { grid-template-columns: 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 500; color: #444; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 9px 12px; border-radius: 8px; border: 1px solid #ddd;
+      font-size: 14px; font-family: inherit; color: #1a1a1a; background: #fff; transition: border-color 0.15s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #4a9eff; }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .form-actions { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-primary { padding: 10px 24px; background: #1a2332; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; }
+    .btn-primary:hover { background: #243550; }
+    .btn-secondary { padding: 10px 24px; background: #fff; color: #555; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; text-decoration: none; display: inline-block; }
+    .btn-secondary:hover { border-color: #999; }
+    .success-banner { background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: #2e7d32; }
+    .error-banner { background: #ffebee; border: 1px solid #ffcdd2; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: #c62828; }
+  </style>
+</head>
+<body>
+
+<%- include('partials/sidebar', { page: 'fellows' }) %>
+
+<div class="main">
+  <a href="/fellows/<%= fellow.id %>" class="back-link">&#8592; Back to <%= fellow.full_name %></a>
+
+  <div class="page-header">
+    <h2>Log mentorship session</h2>
+    <p>Record a completed mentorship session</p>
+  </div>
+
+  <% if (typeof success !== 'undefined' && success) { %>
+    <div class="success-banner">Session logged successfully. <a href="/fellows/<%= fellow.id %>#sessions" style="color:#2e7d32;font-weight:600">View on profile</a></div>
+  <% } %>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="error-banner"><%= error %></div>
+  <% } %>
+
+  <div class="context-card">
+    <div class="context-avatar"><%= fellow.full_name.split(' ').map(n => n[0]).join('').substring(0,2) %></div>
+    <div class="context-info">
+      <h3><%= fellow.full_name %></h3>
+      <p>
+        <% if (relationship) { %>
+          Mentor: <%= relationship.mentor_name %> &nbsp;·&nbsp; Meets <%= relationship.meeting_frequency_agreed %>
+        <% } else { %>
+          No active mentor assigned
+        <% } %>
+      </p>
+    </div>
+  </div>
+
+  <% if (relationship) { %>
+  <form method="POST" action="/sessions/new">
+    <input type="hidden" name="fellow_id" value="<%= fellow.id %>">
+    <input type="hidden" name="relationship_id" value="<%= relationship.id %>">
+
+    <div class="form-card">
+      <div class="form-section-title">Session details</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Session date *</label>
+          <input type="date" name="session_date" required value="<%= typeof form !== 'undefined' ? form.session_date || '' : '' %>">
+        </div>
+        <div class="form-group">
+          <label>Duration (minutes) *</label>
+          <input type="number" name="duration_minutes" required min="15" max="180" placeholder="e.g. 60" value="<%= typeof form !== 'undefined' ? form.duration_minutes || '' : '' %>">
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Topics covered *</label>
+          <textarea name="topics_covered" required placeholder="What was discussed in this session?"><%= typeof form !== 'undefined' ? form.topics_covered || '' : '' %></textarea>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Progress notes</label>
+          <textarea name="progress_notes" placeholder="How is the fellow progressing? Any observations?"><%= typeof form !== 'undefined' ? form.progress_notes || '' : '' %></textarea>
+        </div>
+      </div>
+
+      <div class="form-row full">
+        <div class="form-group">
+          <label>Next steps</label>
+          <textarea name="next_steps" placeholder="What has the fellow agreed to do before the next session?"><%= typeof form !== 'undefined' ? form.next_steps || '' : '' %></textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Logged by</label>
+          <select name="logged_by">
+            <option value="Networks Lead">Networks Lead</option>
+            <option value="L&G Lead">L&G Lead</option>
+            <option value="Mentor">Mentor</option>
+            <option value="Fellow">Fellow</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Log session</button>
+        <a href="/fellows/<%= fellow.id %>" class="btn-secondary">Cancel</a>
+      </div>
+    </div>
+  </form>
+  <% } else { %>
+    <div class="form-card" style="text-align:center;padding:40px;color:#888;font-size:14px">
+      This fellow does not have an active mentor assigned. Assign a mentor before logging sessions.
+    </div>
+  <% } %>
+
+</div>
+</body>
+</html>

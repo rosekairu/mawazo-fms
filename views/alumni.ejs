@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mawazo FMS — Alumni</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; }
+    .sidebar { position: fixed; top: 0; left: 0; width: 220px; height: 100vh; background: #1a2332; display: flex; flex-direction: column; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid #2d3f55; }
+    .sidebar-logo h1 { color: #fff; font-size: 16px; font-weight: 600; }
+    .sidebar-logo p { color: #7a9bbf; font-size: 11px; margin-top: 3px; }
+    .sidebar-nav { padding: 16px 0; flex: 1; }
+    .nav-item { display: block; padding: 10px 20px; color: #7a9bbf; text-decoration: none; font-size: 13px; font-weight: 500; border-left: 3px solid transparent; }
+    .nav-item:hover { color: #fff; background: #243550; }
+    .nav-item.active { color: #fff; border-left-color: #4a9eff; background: #243550; }
+    .nav-label { padding: 16px 20px 6px; color: #4a6380; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    .main { margin-left: 220px; padding: 32px; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h2 { font-size: 22px; font-weight: 600; }
+    .page-header p { font-size: 13px; color: #888; margin-top: 3px; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: #fff; border-radius: 10px; padding: 18px 20px; border: 1px solid #e8e8e4; }
+    .stat-card .label { font-size: 12px; color: #888; font-weight: 500; margin-bottom: 6px; }
+    .stat-card .value { font-size: 28px; font-weight: 600; color: #1a1a1a; }
+    .stat-card .sub { font-size: 12px; color: #aaa; margin-top: 3px; }
+    .filters { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .filter-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #ddd; background: #fff; font-size: 12px; font-weight: 500; cursor: pointer; color: #555; }
+    .filter-btn.active { background: #1a2332; border-color: #1a2332; color: #fff; }
+    .alumni-table { background: #fff; border-radius: 10px; border: 1px solid #e8e8e4; overflow: hidden; }
+    .table-header { display: grid; grid-template-columns: 2fr 1.2fr 1.5fr 1fr 1fr 80px; padding: 12px 20px; background: #f9f9f7; border-bottom: 1px solid #e8e8e4; }
+    .table-header span { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.06em; }
+    .alumni-row { display: grid; grid-template-columns: 2fr 1.2fr 1.5fr 1fr 1fr 80px; padding: 14px 20px; border-bottom: 1px solid #f0f0ec; align-items: center; text-decoration: none; color: inherit; cursor: pointer; transition: background 0.1s; }
+    .alumni-row:hover { background: #f9f9f7; }
+    .alumni-row:last-child { border-bottom: none; }
+    .alumni-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+    .alumni-email { font-size: 12px; color: #888; margin-top: 2px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .badge-academic { background: #e3f2fd; color: #1565c0; }
+    .badge-policy { background: #f3e5f5; color: #6a1b9a; }
+    .badge-innovation { background: #e8f5e9; color: #2e7d32; }
+    .badge-none { background: #f5f5f5; color: #888; }
+    .badge-connects { background: #e8f5e9; color: #2e7d32; }
+    .badge-no-connects { background: #f5f5f5; color: #888; }
+    .view-btn { padding: 5px 12px; border-radius: 6px; border: 1px solid #ddd; background: #fff; font-size: 12px; cursor: pointer; color: #555; text-decoration: none; }
+    .view-btn:hover { border-color: #4a9eff; color: #4a9eff; }
+  </style>
+</head>
+<body>
+
+<%- include('partials/sidebar', { page: 'alumni' }) %>
+
+<div class="main">
+  <div class="page-header">
+    <h2>Alumni</h2>
+    <p>All graduated fellows across cohorts</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">Total alumni</div>
+      <div class="value"><%= alumni.length %></div>
+      <div class="sub">Across all cohorts</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">On Connects</div>
+      <div class="value" style="color:#2e7d32"><%= alumni.filter(a => a.connects_opted_in).length %></div>
+      <div class="sub">Public profile active</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Academic pathway</div>
+      <div class="value"><%= alumni.filter(a => a.pathway_chosen === 'academic').length %></div>
+      <div class="sub"></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Policy pathway</div>
+      <div class="value"><%= alumni.filter(a => a.pathway_chosen === 'policy').length %></div>
+      <div class="sub"></div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active">All cohorts</button>
+    <% cohorts.forEach(function(c) { %>
+      <button class="filter-btn"><%= c.name %></button>
+    <% }); %>
+  </div>
+
+  <div class="alumni-table">
+    <div class="table-header">
+      <span>Alumni</span>
+      <span>Cohort</span>
+      <span>Thematic area</span>
+      <span>Pathway</span>
+      <span>Connects</span>
+      <span></span>
+    </div>
+    <% alumni.forEach(function(a) { %>
+      <a href="/fellows/<%= a.id %>" class="alumni-row">
+        <div>
+          <div class="alumni-name"><%= a.full_name %></div>
+          <div class="alumni-email"><%= a.email %></div>
+        </div>
+        <div style="font-size:13px;color:#444"><%= a.cohort_name || '—' %></div>
+        <div style="font-size:13px;color:#555"><%= a.thematic_area %></div>
+        <div>
+          <% if (a.pathway_chosen) { %>
+            <span class="badge badge-<%= a.pathway_chosen %>"><%= a.pathway_chosen.charAt(0).toUpperCase() + a.pathway_chosen.slice(1) %></span>
+          <% } else { %>
+            <span class="badge badge-none">Not set</span>
+          <% } %>
+        </div>
+        <div>
+          <span class="badge <%= a.connects_opted_in ? 'badge-connects' : 'badge-no-connects' %>">
+            <%= a.connects_opted_in ? 'Active' : 'Not on Connects' %>
+          </span>
+        </div>
+        <div><span class="view-btn">View</span></div>
+      </a>
+    <% }); %>
+  </div>
+</div>
+
+</body>
+</html>

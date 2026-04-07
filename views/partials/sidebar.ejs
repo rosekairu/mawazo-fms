@@ -1,0 +1,23 @@
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Mawazo FMS</h1>
+    <p>Fellow Management System</p>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-label">Programme</div>
+    <a href="/" class="nav-item <%= page === 'dashboard' ? 'active' : '' %>">Dashboard</a>
+    <a href="/fellows-view" class="nav-item <%= page === 'fellows' ? 'active' : '' %>">Fellows</a>
+    <a href="/alumni-view" class="nav-item <%= page === 'alumni' ? 'active' : '' %>">Alumni</a>
+    <a href="/mentors-view" class="nav-item <%= page === 'mentors' ? 'active' : '' %>">Mentors</a>
+    <a href="/flags-view" class="nav-item <%= page === 'flags' ? 'active' : '' %>">Flags & Alerts</a>
+    <div class="nav-label">Add new</div>
+    <a href="/fellows/new" class="nav-item <%= page === 'fellow_new' ? 'active' : '' %>">Add fellow</a>
+    <a href="/mentors/new" class="nav-item <%= page === 'mentor_new' ? 'active' : '' %>">Add mentor</a>
+  </div>
+
+<div style="padding: 16px 20px; border-top: 1px solid #2d3f55; margin-top: auto;">
+  <div style="font-size: 12px; color: #7a9bbf; margin-bottom: 8px;"><%= typeof user !== 'undefined' ? user.full_name : '' %></div>
+  <a href="/logout" style="font-size: 12px; color: #4a6380; text-decoration: none;">Sign out</a>
+</div>
+
+</div>

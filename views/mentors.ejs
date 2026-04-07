@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mawazo FMS — Mentors</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; }
+    .sidebar { position: fixed; top: 0; left: 0; width: 220px; height: 100vh; background: #1a2332; display: flex; flex-direction: column; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid #2d3f55; }
+    .sidebar-logo h1 { color: #fff; font-size: 16px; font-weight: 600; }
+    .sidebar-logo p { color: #7a9bbf; font-size: 11px; margin-top: 3px; }
+    .sidebar-nav { padding: 16px 0; flex: 1; }
+    .nav-item { display: block; padding: 10px 20px; color: #7a9bbf; text-decoration: none; font-size: 13px; font-weight: 500; border-left: 3px solid transparent; }
+    .nav-item:hover { color: #fff; background: #243550; }
+    .nav-item.active { color: #fff; border-left-color: #4a9eff; background: #243550; }
+    .nav-label { padding: 16px 20px 6px; color: #4a6380; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    .main { margin-left: 220px; padding: 32px; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h2 { font-size: 22px; font-weight: 600; }
+    .page-header p { font-size: 13px; color: #888; margin-top: 3px; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: #fff; border-radius: 10px; padding: 18px 20px; border: 1px solid #e8e8e4; }
+    .stat-card .label { font-size: 12px; color: #888; font-weight: 500; margin-bottom: 6px; }
+    .stat-card .value { font-size: 28px; font-weight: 600; }
+    .stat-card .sub { font-size: 12px; color: #aaa; margin-top: 3px; }
+    .mentors-list { display: flex; flex-direction: column; gap: 16px; }
+    .mentor-card { background: #fff; border-radius: 12px; border: 1px solid #e8e8e4; padding: 22px 24px; }
+    .mentor-top { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+    .mentor-avatar { width: 48px; height: 48px; border-radius: 50%; background: #f3e5f5; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: #6a1b9a; flex-shrink: 0; }
+    .mentor-details { flex: 1; }
+    .mentor-name { font-size: 15px; font-weight: 600; color: #1a1a1a; }
+    .mentor-area { font-size: 12px; color: #888; margin-top: 2px; }
+    .mentor-email { font-size: 12px; color: #4a9eff; margin-top: 2px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .badge-available { background: #e8f5e9; color: #2e7d32; }
+    .badge-capacity { background: #fff3e0; color: #e65100; }
+    .mentor-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px 0; border-top: 1px solid #f0f0ec; border-bottom: 1px solid #f0f0ec; margin-bottom: 16px; }
+    .mentor-stat { text-align: center; }
+    .mentor-stat .val { font-size: 20px; font-weight: 600; color: #1a1a1a; }
+    .mentor-stat .lbl { font-size: 11px; color: #888; margin-top: 2px; }
+    .capacity-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .capacity-label { font-size: 12px; color: #888; white-space: nowrap; }
+    .bar-track { flex: 1; height: 6px; background: #f0f0ec; border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; background: #4a9eff; }
+    .bar-full { background: #ef5350; }
+    .mentor-bio { font-size: 13px; color: #555; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<%- include('partials/sidebar', { page: 'mentors' }) %>
+
+<div class="main">
+  <div class="page-header">
+    <h2>Mentors</h2>
+    <p>Mentor catalog — Cohort 2025</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="label">Total mentors</div>
+      <div class="value"><%= mentors.length %></div>
+      <div class="sub">In catalog</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Available</div>
+      <div class="value" style="color:#2e7d32"><%= mentors.filter(m => m.computed_status === 'available').length %></div>
+      <div class="sub">Can take mentees</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">At capacity</div>
+      <div class="value" style="color:#e65100"><%= mentors.filter(m => m.computed_status === 'at_capacity').length %></div>
+      <div class="sub">Fully booked</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Active pairings</div>
+      <div class="value"><%= mentors.reduce((sum, m) => sum + parseInt(m.active_mentees), 0) %></div>
+      <div class="sub">Cohort 2025</div>
+    </div>
+  </div>
+
+  <div class="mentors-list">
+    <% mentors.forEach(function(mentor) { %>
+      <%
+        var initials = mentor.full_name.split(' ').slice(-1)[0][0];
+        var isFull = mentor.computed_status === 'at_capacity';
+        var pct = Math.round((parseInt(mentor.active_mentees) / mentor.max_mentees) * 100);
+      %>
+      <div class="mentor-card">
+        <div class="mentor-top">
+          <div class="mentor-avatar"><%= initials %></div>
+          <div class="mentor-details">
+            <div class="mentor-name"><%= mentor.full_name %></div>
+            <div class="mentor-area"><%= mentor.thematic_area %></div>
+            <div class="mentor-email"><%= mentor.email %></div>
+          </div>
+          <span class="badge <%= isFull ? 'badge-capacity' : 'badge-available' %>">
+            <%= isFull ? 'At capacity' : 'Available' %>
+          </span>
+        </div>
+
+        <div class="mentor-stats">
+          <div class="mentor-stat">
+            <div class="val"><%= mentor.active_mentees %></div>
+            <div class="lbl">Active mentees</div>
+          </div>
+          <div class="mentor-stat">
+            <div class="val"><%= mentor.max_mentees %></div>
+            <div class="lbl">Max capacity</div>
+          </div>
+          <div class="mentor-stat">
+            <div class="val"><%= pct %>%</div>
+            <div class="lbl">Capacity used</div>
+          </div>
+        </div>
+
+        <div class="capacity-row">
+          <span class="capacity-label">Capacity <%= mentor.active_mentees %>/<%= mentor.max_mentees %></span>
+          <div class="bar-track">
+            <div class="bar-fill <%= isFull ? 'bar-full' : '' %>" style="width:<%- pct %>%"></div>
+          </div>
+        </div>
+
+        <div class="mentor-bio">
+          <%= mentor.bio %>
+        </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid #f0f0ec">
+          <a href="/mentors/<%= mentor.id %>/edit"
+            style="padding:6px 14px;border:1px solid #ddd;border-radius:8px;font-size:12px;color:#555;text-decoration:none">Edit
+            details</a>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+</body>
+</html>
